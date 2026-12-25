@@ -1,0 +1,6 @@
+CompileFlags:
+  Add:
+    - -std=c23
+    - -IE:/environment/msys64/ucrt64/include
+    - -Wall
+    - -Wextra

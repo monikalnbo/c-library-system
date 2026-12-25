@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux-cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SQLite dev library
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Build and test CLI
+        run: make test
+
+  windows-cli-gui:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-sqlite3
+            make
+      - name: Build and test CLI & GUI
+        run: |
+          make -f Makefile OS=Windows_NT CC=gcc CLI_TARGET=build/library.exe GUI_TARGET=build/library_gui.exe MKDIR_BUILD="mkdir -p build" RM_BUILD="rm -rf build" cli gui
+          ./build/library.exe --test
+          ./build/library_gui.exe --test
